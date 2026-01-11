@@ -1,0 +1,90 @@
+﻿@model IEnumerable<DemoLab1.Models.Product>
+
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="welcome-section fade-in">
+    <h1 class="display-3">
+        <i class="bi bi-bowl-hot me-3"></i>Chào mừng đến với Phở Anh Ba
+    </h1>
+    <p class="lead mt-4">Hương vị truyền thống - Chất lượng hàng đầu</p>
+    <div class="mt-5">
+        <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg me-3">
+            <i class="bi bi-box-seam me-2"></i>Xem sản phẩm
+        </a>
+        <a asp-controller="Comboes" asp-action="Index" class="btn btn-outline-light btn-lg">
+            <i class="bi bi-gift me-2"></i>Combo đặc biệt
+        </a>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="text-center mb-4 fade-in">
+        <h2><i class="bi bi-star-fill text-warning me-2"></i>Sản phẩm nổi bật</h2>
+        <p class="text-muted">Khám phá những món ăn đặc sắc của chúng tôi</p>
+    </div>
+
+    <div class="row g-4 fade-in">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var product in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <i class="bi bi-box-seam-fill text-success" style="font-size: 3rem;"></i>
+                            </div>
+                            <h5 class="card-title fw-bold">@product.ProductName</h5>
+                            <p class="text-muted mb-3">
+                                <i class="bi bi-tag-fill me-1"></i>
+                                <span class="badge bg-success">@product.Price.ToString("N0") đ</span>
+                            </p>
+
+                        </div>
+                        <div class="card-footer bg-white border-top-0">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-success w-100">
+                                <i class="bi bi-eye me-2"></i>Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle me-2"></i>Chưa có sản phẩm nào.
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-4 fade-in">
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-lg">
+            <i class="bi bi-arrow-right-circle me-2"></i>Xem tất cả sản phẩm
+        </a>
+    </div>
+</div>
+
+<div class="row mt-5 fade-in">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Về Phở Anh Ba
+            </div>
+            <div class="card-body">
+                <p class="mb-0">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    Phở Anh Ba mang đến hương vị phở truyền thống Hà Nội với nước dùng thơm ngon, đậm đà.
+                </p>
+                <p class="mb-0 mt-2">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    Nguyên liệu tươi sạch, quy trình chế biến khép kín, đảm bảo vệ sinh an toàn thực phẩm.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

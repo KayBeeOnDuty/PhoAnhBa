@@ -1,0 +1,77 @@
+﻿@model IEnumerable<DemoLab1.Models.Combo>
+
+@{
+    ViewData["Title"] = "Quản lý Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-gift me-3"></i>Quản lý Combo</h1>
+    <p class="lead mb-0">Quản lý các gói combo đặc biệt</p>
+</div>
+
+<div class="mb-4 fade-in">
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>Thêm Combo mới
+    </a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="card fade-in">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;"><i class="bi bi-gift-fill me-2"></i>Tên Combo</th>
+                            <th class="text-end" style="width: 20%;"><i class="bi bi-tag-fill me-2"></i>Giá</th>
+                            <th class="text-center" style="width: 15%;"><i class="bi bi-list-ul me-2"></i>Sản phẩm</th>
+                            <th class="text-center" style="width: 15%;"><i class="bi bi-calendar3 me-2"></i>Ngày tạo</th>
+                            <th class="text-center" style="width: 20%;"><i class="bi bi-gear-fill me-2"></i>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <i class="bi bi-gift me-2 text-primary"></i>
+                                    @item.Name
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-success">@item.Price.ToString("N0") đ</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-info">@item.ComboItems.Count() items</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="small text-muted">@item.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                </td>
+                                <td class="text-center action-links">
+                                    <a asp-action="Details" asp-route-id="@item.ComboId" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.ComboId" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.ComboId" class="btn btn-danger btn-sm" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning mt-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Thông báo:</strong> Chưa có combo nào trong hệ thống.
+        <a asp-action="Create" class="alert-link">Thêm combo mới</a>
+    </div>
+}

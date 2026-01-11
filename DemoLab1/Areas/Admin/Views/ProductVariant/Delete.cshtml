@@ -1,0 +1,63 @@
+@model DemoLab1.Models.ProductVariant
+
+@{
+    ViewData["Title"] = "Xóa biến thể sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-exclamation-triangle me-3"></i>Xác nhận xóa biến thể sản phẩm</h1>
+    <p class="lead mb-0">Vui lòng xác nhận trước khi xóa</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-6">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo:</strong> Hành động này không thể được hoàn tác. Biến thể sản phẩm sẽ bị xóa vĩnh viễn khỏi hệ thống.
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-diagram-3 me-2"></i>@Model?.VariantName</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-box-seam me-2"></i>Sản phẩm
+                        </label>
+                        <p class="text-muted">@Model?.Product?.ProductName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag-fill me-2"></i>Tên biến thể
+                        </label>
+                        <p class="text-muted">@Model?.VariantName</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag me-2"></i>Giá
+                        </label>
+                        <p class="text-success fw-bold">@Model?.Price.ToString("N0") đ</p>
+                    </div>
+                </div>
+
+                <hr />
+
+                <form asp-action="Delete" method="post" class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                    <input type="hidden" asp-for="ProductVariantId" />
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="bi bi-trash me-2"></i>Xóa biến thể này
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

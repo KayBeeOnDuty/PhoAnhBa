@@ -1,0 +1,64 @@
+@model DemoLab1.Models.Combo
+
+@{
+    ViewData["Title"] = "Xóa Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-trash me-3"></i>Xóa Combo</h1>
+    <p class="lead mb-0">Bạn có chắc chắn muốn xóa?</p>
+</div>
+
+<div class="card border-danger fade-in">
+    <div class="card-body">
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo!</strong> Hành động này không thể hoàn tác. Tất cả dữ liệu của combo này sẽ bị xóa vĩnh viễn.
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Tên Combo:</label>
+            <p class="text-danger">@Model.Name</p>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Giá:</label>
+            <p>@Model.Price.ToString("N0") đ</p>
+        </div>
+
+        @if (Model.ComboItems.Any())
+        {
+            <div class="mb-3">
+                <label class="form-label fw-bold">Sản phẩm trong Combo:</label>
+                <ul class="list-group">
+                    @foreach (var item in Model.ComboItems)
+                    {
+                        <li class="list-group-item">
+                            @if (item.ProductVariant?.Product != null)
+                            {
+                                @item.ProductVariant.Product.ProductName
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sản phẩm không tồn tại</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form asp-action="Delete">
+            <input type="hidden" asp-for="ComboId" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-check-circle me-2"></i>Xác nhận xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

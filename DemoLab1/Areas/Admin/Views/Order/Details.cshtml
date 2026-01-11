@@ -1,0 +1,91 @@
+@model DemoLab1.Models.Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-eye me-3"></i>Chi tiết đơn hàng</h1>
+    <p class="lead mb-0">Đơn hàng #@Model?.OrderId</p>
+</div>
+
+<div class="row fade-in">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person me-2"></i>Tên khách hàng
+                        </label>
+                        <p class="text-muted">@Model?.CustomerName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar me-2"></i>Ngày đặt hàng
+                        </label>
+                        <p class="text-muted">@Model?.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag-fill me-2"></i>Tổng tiền
+                        </label>
+                        <p class="text-success fw-bold">@Model?.TotalPrice.ToString("N0") đ</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-info-circle me-2"></i>Trạng thái
+                        </label>
+                        <p>
+                            @{
+                                var statusBadgeClass = Model?.Status switch
+                                {
+                                    "Pending" => "bg-warning",
+                                    "Processing" => "bg-primary",
+                                    "Completed" => "bg-success",
+                                    "Cancelled" => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                                var statusText = Model?.Status switch
+                                {
+                                    "Pending" => "Chờ xử lý",
+                                    "Processing" => "Đang xử lý",
+                                    "Completed" => "Hoàn thành",
+                                    "Cancelled" => "Hủy bỏ",
+                                    _ => Model?.Status
+                                };
+                            }
+                            <span class="badge @statusBadgeClass">@statusText</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i>Thao tác</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a asp-action="Edit" asp-route-id="@Model?.OrderId" class="btn btn-warning">
+                    <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model?.OrderId" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i>Xóa
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

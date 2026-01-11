@@ -1,0 +1,55 @@
+﻿@model DemoLab1.Models.User
+
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-info-circle me-3"></i>Chi tiết người dùng</h1>
+    <p class="lead mb-0">Xem thông tin chi tiết của người dùng</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Thông tin người dùng</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                        <i class="bi bi-person-fill" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">
+                        <i class="bi bi-person-fill me-1"></i>@Html.DisplayNameFor(model => model.Name)
+                    </dt>
+                    <dd class="col-sm-8 fw-bold fs-5">
+                        @Html.DisplayFor(model => model.Name)
+                    </dd>
+                    
+                    <dt class="col-sm-4 mt-3">
+                        <i class="bi bi-envelope-fill me-1"></i>@Html.DisplayNameFor(model => model.Email)
+                    </dt>
+                    <dd class="col-sm-8 mt-3">
+                        <a href="mailto:@Model.Email" class="text-decoration-none">
+                            <i class="bi bi-envelope me-1"></i>@Html.DisplayFor(model => model.Email)
+                        </a>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2 mt-4">
+            <a asp-action="Edit" asp-route-id="@Model?.UserId" class="btn btn-warning btn-lg">
+                <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+            </a>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+            </a>
+        </div>
+    </div>
+</div>

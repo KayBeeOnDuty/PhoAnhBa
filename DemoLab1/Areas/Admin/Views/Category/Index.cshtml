@@ -1,0 +1,110 @@
+@model IEnumerable<DemoLab1.Models.Category>
+
+@{
+    ViewData["Title"] = "Quản lý danh mục";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-collection me-3"></i>Quản lý danh mục</h1>
+    <p class="lead mb-0">Quản lý và theo dõi danh mục sản phẩm</p>
+</div>
+
+<div class="mb-4 fade-in">
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>Thêm danh mục mới
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model != null && Model.Any())
+{
+    <div class="card fade-in">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;"><i class="bi bi-hash me-2"></i>Mã danh mục</th>
+                            <th style="width: 40%;"><i class="bi bi-tag-fill me-2"></i>Tên danh mục</th>
+                            <th class="text-center" style="width: 20%;"><i class="bi bi-power me-2"></i>Trạng thái</th>
+                            <th class="text-center" style="width: 25%;"><i class="bi bi-gear-fill me-2"></i>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                                    @item.Id
+                                </td>
+                                <td class="fw-semibold">
+                                    <i class="bi bi-collection me-2 text-primary"></i>
+                                    @item.CategoryName
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Status)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Vô hiệu</span>
+                                    }
+                                </td>
+                                <td class="text-center action-links">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+        else
+        {
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>Chưa có danh mục nào. <a asp-action="Create">Tạo danh mục mới</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+    </script>
+}

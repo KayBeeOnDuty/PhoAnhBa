@@ -1,0 +1,55 @@
+﻿@model DemoLab1.Models.User
+
+@{
+    ViewData["Title"] = "Xóa người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header text-center fade-in bg-danger">
+    <h1><i class="bi bi-trash me-3"></i>Xóa người dùng</h1>
+    <p class="lead mb-0">Xác nhận xóa người dùng này khỏi hệ thống</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo!</strong> Bạn có chắc chắn muốn xóa người dùng này không? Hành động này không thể hoàn tác.
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin người dùng</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">
+                        <i class="bi bi-person-fill me-1"></i>@Html.DisplayNameFor(model => model.Name)
+                    </dt>
+                    <dd class="col-sm-8 fw-bold">
+                        @Html.DisplayFor(model => model.Name)
+                    </dd>
+                    
+                    <dt class="col-sm-4">
+                        <i class="bi bi-envelope-fill me-1"></i>@Html.DisplayNameFor(model => model.Email)
+                    </dt>
+                    <dd class="col-sm-8">
+                        @Html.DisplayFor(model => model.Email)
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        
+        <form asp-action="Delete" class="mt-4">
+            <input type="hidden" asp-for="UserId" />
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="bi bi-trash me-2"></i>Xác nhận xóa
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Hủy và quay lại
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

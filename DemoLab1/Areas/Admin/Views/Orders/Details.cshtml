@@ -1,0 +1,307 @@
+@model Order
+
+@{
+    ViewData["Title"] = "Order Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-bag-check me-3"></i>Chi tiết đơn hàng #@Model.OrderId</h1>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5>Thông tin khách hàng</h5>
+                <p><strong>Tên:</strong> @Model.CustomerName</p>
+                <p><strong>Email:</strong> @Model.User?.Email</p>
+                <p><strong>Username:</strong> @Model.User?.UserName</p>
+            </div>
+            <div class="col-md-6">
+                <h5>Thông tin đơn hàng</h5>
+                <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                <p>
+                    <strong>Trạng thái:</strong>
+                    @{
+                        var statusBadge = Model.Status switch
+                        {
+                            "Pending" => "badge bg-warning",
+                            "Confirmed" => "badge bg-info",
+                            "Shipping" => "badge bg-purple",
+                            "Completed" => "badge bg-success",
+                            "Cancelled" => "badge bg-danger",
+                            _ => "badge bg-secondary"
+                        };
+
+                        var statusText = Model.Status switch
+                        {
+                            "Pending" => "Chờ duyệt",
+                            "Confirmed" => "Đã duyệt",
+                            "Shipping" => "Đang giao",
+                            "Completed" => "Hoàn thành",
+                            "Cancelled" => "Đã hủy",
+                            _ => Model.Status
+                        };
+                    }
+                    <span class="@statusBadge">@statusText</span>
+                </p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.CancelReason))
+        {
+            <div class="alert alert-info">
+                <strong>Lý do hủy:</strong> @Model.CancelReason
+            </div>
+        }
+
+        @if (Model.CancellationRequested && Model.Status != "Cancelled")
+        {
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>Khách hàng đã yêu cầu hủy đơn hàng này.</strong>
+                <button class="btn btn-sm btn-danger ms-3" onclick="approveCancellation(@Model.OrderId)">
+                    <i class="bi bi-check me-1"></i>Duyệt hủy
+                </button>
+            </div>
+        }
+
+        <h5 class="mt-4 mb-3">Sản phẩm trong đơn</h5>
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;"><i class="bi bi-box-seam me-2"></i>Sản phẩm</th>
+                                <th class="text-center" style="width: 15%;"><i class="bi bi-123 me-2"></i>Số lượng</th>
+                                <th class="text-end" style="width: 17.5%;"><i class="bi bi-tag me-2"></i>Giá</th>
+                                <th class="text-end" style="width: 17.5%;"><i class="bi bi-currency-dollar me-2"></i>Tổng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <i class="bi bi-box-seam me-2 text-primary"></i>
+                                        @if (item.ProductVariant?.Product != null)
+                                        {
+                                            @item.ProductVariant.Product.ProductName
+                                            <br />
+                                            <small class="text-muted">@item.ProductVariant.VariantName (@item.ProductVariant.SKU)</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Sản phẩm đã xóa</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info">@item.Quantity</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-secondary">@item.Price.ToString("N0") đ</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="badge bg-success">@((item.Price * item.Quantity).ToString("N0")) đ</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6">
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tạm tính:</span>
+                            <strong>@Model.TotalPrice.ToString("N0") ₫</strong>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <h5>Tổng cộng:</h5>
+                            <h5 class="text-primary">@Model.TotalPrice.ToString("N0") ₫</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5>Thao tác</h5>
+            @if (Model.Status == "Pending")
+            {
+                <button class="btn btn-success" onclick="confirmOrder(@Model.OrderId)">
+                    <i class="bi bi-check-circle me-1"></i>Duyệt đơn
+                </button>
+                <button class="btn btn-danger" onclick="rejectOrder(@Model.OrderId)">
+                    <i class="bi bi-x-circle me-1"></i>Hủy đơn
+                </button>
+            }
+            else if (Model.Status == "Confirmed")
+            {
+                <button class="btn btn-warning" onclick="markShipping(@Model.OrderId)">
+                    <i class="bi bi-truck me-1"></i>Gửi hàng
+                </button>
+            }
+
+            <a href="/Admin/Orders" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xác nhận -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="confirmModalTitle">Xác nhận</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmModalMessage">Bạn có chắc chắn?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-warning" id="confirmModalOkBtn">Xác nhận</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                const container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999;';
+                document.body.appendChild(container);
+            }
+
+            const toastId = 'toast_' + Date.now();
+            const bgClass = {
+                'success': 'bg-success',
+                'danger': 'bg-danger',
+                'info': 'bg-info',
+                'warning': 'bg-warning'
+            }[type] || 'bg-info';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast show mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header ${bgClass} text-white">
+                        <strong class="me-auto">
+                            ${type === 'success' ? '<i class="bi bi-check-circle me-2"></i>' : ''}
+                            ${type === 'danger' ? '<i class="bi bi-exclamation-circle me-2"></i>' : ''}
+                            ${type === 'info' ? '<i class="bi bi-info-circle me-2"></i>' : ''}
+                            Thông báo
+                        </strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('toastContainer').insertAdjacentHTML('beforeend', toastHtml);
+            setTimeout(() => {
+                const toastEl = document.getElementById(toastId);
+                if (toastEl) toastEl.remove();
+            }, 4000);
+        }
+
+        function confirmOrder(orderId) {
+            showConfirmModal(
+                'Duyệt đơn hàng',
+                'Bạn có chắc chắn muốn duyệt đơn hàng này?',
+                () => {
+                    fetch(`/admin/order/confirm/${orderId}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        showToast(data.message, data.success ? 'success' : 'danger');
+                        if (data.success) setTimeout(() => location.reload(), 2000);
+                    })
+                    .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+                }
+            );
+        }
+
+        function rejectOrder(orderId) {
+            showConfirmModal(
+                'Hủy đơn hàng',
+                'Bạn có chắc chắn muốn hủy đơn hàng này?',
+                () => {
+                    fetch(`/admin/order/reject/${orderId}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        showToast(data.message, data.success ? 'success' : 'danger');
+                        if (data.success) setTimeout(() => location.reload(), 2000);
+                    })
+                    .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+                }
+            );
+        }
+
+        function markShipping(orderId) {
+            showConfirmModal(
+                'Gửi hàng',
+                'Bạn có chắc chắn muốn gửi hàng?',
+                () => {
+                    fetch(`/admin/order/shipping/${orderId}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        showToast(data.message, data.success ? 'success' : 'danger');
+                        if (data.success) setTimeout(() => location.reload(), 2000);
+                    })
+                    .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+                }
+            );
+        }
+
+        function approveCancellation(orderId) {
+            showConfirmModal(
+                'Duyệt yêu cầu hủy',
+                'Bạn có chắc chắn muốn duyệt hủy đơn hàng này?',
+                () => {
+                    fetch(`/admin/order/approve-cancellation/${orderId}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        showToast(data.message, data.success ? 'success' : 'danger');
+                        if (data.success) setTimeout(() => location.reload(), 2000);
+                    })
+                    .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+                }
+            );
+        }
+
+        let confirmAction = null;
+
+        function showConfirmModal(title, message, action) {
+            confirmAction = action;
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+            if (confirmAction) {
+                confirmAction();
+                bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+            }
+        });
+            })
+            .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+        }
+    </script>
+}

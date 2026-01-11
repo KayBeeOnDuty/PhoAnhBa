@@ -1,0 +1,77 @@
+﻿@model IEnumerable<DemoLab1.Data.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-people me-3"></i>Quản lý người dùng</h1>
+    <p class="lead mb-0">Quản lý thông tin người dùng hệ thống</p>
+</div>
+
+<div class="mb-4 fade-in">
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="bi bi-person-plus me-2"></i>Thêm người dùng mới
+    </a>
+</div>
+
+<!-- Bảng người dùng -->
+<div class="card fade-in">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>
+                            <i class="bi bi-person-fill me-2"></i>Họ và tên
+                        </th>
+                        <th>
+                            <i class="bi bi-envelope-fill me-2"></i>Email
+                        </th>
+                        <th class="text-center">
+                            <i class="bi bi-gear-fill me-2"></i>Thao tác
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model) {
+                    <tr>
+                        <td class="fw-semibold">
+                            <i class="bi bi-person-circle me-2 text-primary"></i>
+                            @Html.DisplayFor(modelItem => item.UserName)
+                        </td>
+                        <td>
+                            <i class="bi bi-envelope me-2 text-muted"></i>
+                            @Html.DisplayFor(modelItem => item.Email)
+                        </td>
+                        <td class="text-center action-links">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                        <p class="text-muted">Chưa có người dùng nào trong hệ thống.</p>
+                    </td>
+                </tr>
+            }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

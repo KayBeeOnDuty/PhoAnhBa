@@ -1,0 +1,80 @@
+@model DemoLab1.Data.ApplicationUser
+
+@{
+    ViewData["Title"] = "Xóa người dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var isCurrentUser = ViewBag.IsCurrentUser ?? false;
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-exclamation-triangle me-3"></i>Xác nhận xóa người dùng</h1>
+    <p class="lead mb-0">Vui lòng xác nhận trước khi xóa</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-6">
+        @if (isCurrentUser)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <strong>Không thể xóa:</strong> Bạn không thể xóa tài khoản của chính mình!
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo:</strong> Hành động này không thể được hoàn tác. Người dùng sẽ bị xóa vĩnh viễn khỏi hệ thống.
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-person-circle me-2"></i>@Model?.UserName</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person-fill me-2"></i>Tên đăng nhập
+                        </label>
+                        <p class="text-muted">@Model?.UserName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-envelope-fill me-2"></i>Email
+                        </label>
+                        <p class="text-muted">@Model?.Email</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        <i class="bi bi-telephone me-2"></i>Số điện thoại
+                    </label>
+                    <p class="text-muted">@(string.IsNullOrEmpty(Model?.PhoneNumber) ? "N/A" : Model.PhoneNumber)</p>
+                </div>
+
+                <hr />
+
+                @if (isCurrentUser)
+                {
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                    </a>
+                }
+                else
+                {
+                    <form asp-action="DeleteConfirmed" method="post" class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash me-2"></i>Xóa người dùng này
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

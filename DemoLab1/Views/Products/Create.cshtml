@@ -1,0 +1,73 @@
+﻿@model DemoLab1.Models.Product
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-plus-circle me-3"></i>Thêm sản phẩm mới</h1>
+    <p class="lead mb-0">Điền thông tin sản phẩm vào form bên dưới</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Thông tin sản phẩm</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" enctype="multipart/form-data" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="ProductName" class="form-label">
+                            <i class="bi bi-tag me-1"></i>Tên sản phẩm
+                        </label>
+                        <input asp-for="ProductName" class="form-control" placeholder="Nhập tên sản phẩm..." />
+                        <span asp-validation-for="ProductName" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Price" class="form-label">
+                            <i class="bi bi-currency-dollar me-1"></i>Giá sản phẩm
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="Price" class="form-control" placeholder="0.00" />
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Stock" class="form-label">
+                            <i class="bi bi-box me-1"></i>Số lượng tồn kho
+                        </label>
+                        <input asp-for="Stock" class="form-control" placeholder="0" />
+                        <span asp-validation-for="Stock" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="ImageUrl" class="form-label">
+                            <i class="bi bi-card-image"></i>Hình ảnh
+                        </label>
+                        <input asp-for="ImageUrl" type="file" class="form-control" name="imageFile" />
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Tạo sản phẩm
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

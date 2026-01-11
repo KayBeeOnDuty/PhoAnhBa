@@ -1,0 +1,64 @@
+@model DemoLab1.Data.ApplicationUser
+
+@{
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-pencil-square me-3"></i>Chỉnh sửa người dùng</h1>
+    <p class="lead mb-0">Cập nhật thông tin: <strong>@Model?.UserName</strong></p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-3">
+                        <label for="UserName" class="form-label">
+                            <i class="bi bi-person-fill me-2"></i>Tên đăng nhập <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="UserName" asp-for="UserName" placeholder="Nhập tên đăng nhập..." required>
+                        <span asp-validation-for="UserName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Email" class="form-label">
+                            <i class="bi bi-envelope-fill me-2"></i>Email <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="Email" asp-for="Email" placeholder="Nhập email..." required>
+                        <span asp-validation-for="Email" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="PhoneNumber" class="form-label">
+                            <i class="bi bi-telephone me-2"></i>Số điện thoại
+                        </label>
+                        <input type="tel" class="form-control" id="PhoneNumber" asp-for="PhoneNumber" placeholder="Nhập số điện thoại...">
+                        <span asp-validation-for="PhoneNumber" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Cập nhật người dùng
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

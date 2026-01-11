@@ -1,0 +1,89 @@
+@model DemoLab1.Models.Order
+
+@{
+    ViewData["Title"] = "Xóa đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-exclamation-triangle me-3"></i>Xác nhận xóa đơn hàng</h1>
+    <p class="lead mb-0">Vui lòng xác nhận trước khi xóa</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-6">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo:</strong> Hành động này không thể được hoàn tác. Đơn hàng sẽ bị xóa vĩnh viễn khỏi hệ thống.
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-bag-check me-2"></i>Đơn hàng #@Model?.OrderId</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-person me-2"></i>Tên khách hàng
+                        </label>
+                        <p class="text-muted">@Model?.CustomerName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-calendar me-2"></i>Ngày đặt hàng
+                        </label>
+                        <p class="text-muted">@Model?.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag-fill me-2"></i>Tổng tiền
+                        </label>
+                        <p class="text-success fw-bold">@Model?.TotalPrice.ToString("N0") đ</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-info-circle me-2"></i>Trạng thái
+                        </label>
+                        <p>
+                            @{
+                                var statusBadgeClass = Model?.Status switch
+                                {
+                                    "Pending" => "bg-warning",
+                                    "Processing" => "bg-primary",
+                                    "Completed" => "bg-success",
+                                    "Cancelled" => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                                var statusText = Model?.Status switch
+                                {
+                                    "Pending" => "Chờ xử lý",
+                                    "Processing" => "Đang xử lý",
+                                    "Completed" => "Hoàn thành",
+                                    "Cancelled" => "Hủy bỏ",
+                                    _ => Model?.Status
+                                };
+                            }
+                            <span class="badge @statusBadgeClass">@statusText</span>
+                        </p>
+                    </div>
+                </div>
+
+                <hr />
+
+                <form asp-action="DeleteConfirmed" method="post" class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                    <input type="hidden" asp-for="OrderId" />
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="bi bi-trash me-2"></i>Xóa đơn hàng này
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+@model DemoLab1.Models.Product
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-plus-circle me-3"></i>Thêm sản phẩm mới</h1>
+    <p class="lead mb-0">Tạo một sản phẩm mới cho cửa hàng của bạn</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Create" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="ProductName" class="form-label">
+                            <i class="bi bi-tag-fill me-2"></i>Tên sản phẩm <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control @(ViewData.ModelState["ProductName"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="ProductName" asp-for="ProductName" placeholder="Nhập tên sản phẩm..." required>
+                        <span asp-validation-for="ProductName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Description" class="form-label">
+                            <i class="bi bi-file-earmark-text me-2"></i>Mô tả <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control @(ViewData.ModelState["Description"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="Description" asp-for="Description" placeholder="Nhập mô tả sản phẩm..." rows="4" required></textarea>
+                        <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="CategoryId" class="form-label">
+                                    <i class="bi bi-collection me-2"></i>Danh mục
+                                </label>
+                                <select class="form-control" id="CategoryId" asp-for="CategoryId" asp-items="ViewBag.Categories">
+                                    <option value="">-- Chọn danh mục --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Price" class="form-label">
+                            <i class="bi bi-tag me-2"></i>Giá <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" class="form-control @(ViewData.ModelState["Price"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="Price" asp-for="Price" placeholder="0" step="0.01" required>
+                            <span class="input-group-text">đ</span>
+                        </div>
+                        <span asp-validation-for="Price" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="imageUpload" class="form-label">
+                            <i class="bi bi-image me-2"></i>Hình ảnh sản phẩm
+                        </label>
+                        <input type="file" class="form-control" id="imageUpload" name="imageFile" accept="image/*">
+                        <small class="text-muted d-block mt-2">Chỉ chấp nhận định dạng ảnh (JPG, PNG, GIF, v.v.)</small>
+                    </div>
+
+                    <!-- Product Options Section -->
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <label class="form-label mb-0">
+                                <i class="bi bi-sliders me-2"></i>Tùy chọn sản phẩm
+                            </label>
+                            <button type="button" class="btn btn-sm btn-success" id="addOptionBtn">
+                                <i class="bi bi-plus-circle me-1"></i>Thêm tùy chọn
+                            </button>
+                        </div>
+                        <div id="optionsContainer" class="border rounded p-3 bg-light">
+                            <p class="text-muted mb-0" id="noOptionsText">Chưa có tùy chọn nào. Nhấn "Thêm tùy chọn" để bắt đầu.</p>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Thêm sản phẩm
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        let optionIndex = 0;
+
+        document.getElementById('addOptionBtn').addEventListener('click', function() {
+            const container = document.getElementById('optionsContainer');
+            const noOptionsText = document.getElementById('noOptionsText');
+            
+            if (noOptionsText) {
+                noOptionsText.remove();
+            }
+
+            const optionCard = document.createElement('div');
+            optionCard.className = 'card mb-3 fade-in';
+            optionCard.id = 'option-' + optionIndex;
+            optionCard.innerHTML = `
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="bi bi-gear me-2"></i>Tùy chọn ${optionIndex + 1}</h6>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeOption(${optionIndex})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tên tùy chọn <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="Options[${optionIndex}].Name" 
+                               placeholder="Ví dụ: Kích thước, Màu sắc..." required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Giá trị tùy chọn</label>
+                        <div id="valuesContainer-${optionIndex}" class="values-container"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
+                                onclick="addValue(${optionIndex})">
+                            <i class="bi bi-plus me-1"></i>Thêm giá trị
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(optionCard);
+            optionIndex++;
+        });
+
+        function removeOption(index) {
+            const optionCard = document.getElementById('option-' + index);
+            optionCard.remove();
+            
+            const container = document.getElementById('optionsContainer');
+            if (container.children.length === 0) {
+                container.innerHTML = '<p class="text-muted mb-0" id="noOptionsText">Chưa có tùy chọn nào. Nhấn "Thêm tùy chọn" để bắt đầu.</p>';
+            }
+        }
+
+        let valueIndexes = {};
+
+        function addValue(optionIndex) {
+            if (!valueIndexes[optionIndex]) {
+                valueIndexes[optionIndex] = 0;
+            }
+
+            const container = document.getElementById('valuesContainer-' + optionIndex);
+            const valueIndex = valueIndexes[optionIndex];
+            
+            const valueDiv = document.createElement('div');
+            valueDiv.className = 'input-group mb-2 fade-in';
+            valueDiv.id = `value-${optionIndex}-${valueIndex}`;
+            valueDiv.innerHTML = `
+                <input type="text" class="form-control" 
+                       name="Options[${optionIndex}].Values[${valueIndex}]" 
+                       placeholder="Ví dụ: S, M, L hoặc Đỏ, Xanh..." required>
+                <button type="button" class="btn btn-outline-danger" 
+                        onclick="removeValue(${optionIndex}, ${valueIndex})">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            
+            container.appendChild(valueDiv);
+            valueIndexes[optionIndex]++;
+        }
+
+        function removeValue(optionIndex, valueIndex) {
+            const valueDiv = document.getElementById(`value-${optionIndex}-${valueIndex}`);
+            valueDiv.remove();
+        }
+    </script>
+}

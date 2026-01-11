@@ -1,0 +1,143 @@
+﻿@model IEnumerable<DemoLab1.Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-bag-check me-3"></i>Quản lý đơn hàng</h1>
+    <p class="lead mb-0">Quản lý và theo dõi đơn hàng của khách hàng</p>
+</div>
+
+<div class="mb-4 fade-in">
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>Tạo đơn hàng mới
+    </a>
+</div>
+
+<!-- Form tìm kiếm -->
+<div class="card mb-4 fade-in">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-search me-2"></i>Tìm kiếm đơn hàng</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="startDate" class="form-label">
+                        <i class="bi bi-calendar-event me-1"></i>Từ ngày
+                    </label>
+                    <input type="date" id="startDate" name="startDate" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label for="endDate" class="form-label">
+                        <i class="bi bi-calendar-event me-1"></i>Đến ngày
+                    </label>
+                    <input type="date" id="endDate" name="endDate" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label for="status" class="form-label">
+                        <i class="bi bi-tag me-1"></i>Trạng thái
+                    </label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="Pending">Chờ xử lý</option>
+                        <option value="Processing">Đang xử lý</option>
+                        <option value="Completed">Hoàn thành</option>
+                        <option value="Cancelled">Hủy bỏ</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-2"></i>Tìm kiếm
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-2"></i>Xóa bộ lọc
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bảng đơn hàng -->
+@if (Model != null && Model.Any())
+{
+    <div class="card fade-in">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;"><i class="bi bi-person me-2"></i>Khách hàng</th>
+                            <th style="width: 20%;"><i class="bi bi-calendar me-2"></i>Ngày đặt hàng</th>
+                            <th style="width: 15%;"><i class="bi bi-tag-fill me-2"></i>Tổng tiền</th>
+                            <th style="width: 15%;"><i class="bi bi-info-circle me-2"></i>Trạng thái</th>
+                            <th class="text-center" style="width: 15%;"><i class="bi bi-gear-fill me-2"></i>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <i class="bi bi-person-circle me-2"></i>
+                                    @item.CustomerName
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@item.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">@item.TotalPrice.ToString("N0") đ</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var statusBadgeClass = item.Status switch
+                                        {
+                                            "Pending" => "bg-warning",
+                                            "Processing" => "bg-primary",
+                                            "Completed" => "bg-success",
+                                            "Cancelled" => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                        var statusText = item.Status switch
+                                        {
+                                            "Pending" => "Chờ xử lý",
+                                            "Processing" => "Đang xử lý",
+                                            "Completed" => "Hoàn thành",
+                                            "Cancelled" => "Hủy bỏ",
+                                            _ => item.Status
+                                        };
+                                    }
+                                    <span class="badge @statusBadgeClass">@statusText</span>
+                                </td>
+                                <td class="text-center action-links">
+                                    <a asp-action="Details" asp-route-id="@item.OrderId" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.OrderId" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.OrderId" class="btn btn-danger btn-sm" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning mt-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Thông báo:</strong> Chưa có đơn hàng nào trong hệ thống.
+        <a asp-action="Create" class="alert-link">Tạo đơn hàng mới</a>
+    </div>
+}

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Animation - Phở Anh Ba</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        /* Import các animations từ pho-anh-ba.css */
+        :root {
+            --primary-color: #E8B86D;
+            --secondary-color: #8B4513;
+            --accent-color: #2C5F2D;
+            --danger-color: #C84B31;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFF8F0 0%, #fff 100%);
+            padding: 2rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 184, 109, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(232, 184, 109, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 184, 109, 0); }
+        }
+
+        @keyframes cartItemRemove {
+            to { opacity: 0; transform: translateX(100px) scale(0.8); }
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .animation-demo {
+            display: inline-block;
+            padding: 1rem 2rem;
+            margin: 1rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .animation-demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Timeline Demo */
+        .timeline-demo {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline-item-demo {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-icon-demo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background-color: #E5DDD5;
+            color: #6B6B6B;
+            border: 4px solid #E5DDD5;
+            position: relative;
+            z-index: 2;
+            transition: all 0.4s ease;
+        }
+
+        .timeline-item-demo.active .timeline-icon-demo {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(232, 184, 109, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-item-demo.completed .timeline-icon-demo {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .timeline-content-demo {
+            margin-left: 2rem;
+        }
+
+        /* Cart Item Demo */
+        .cart-item-demo {
+            border: 2px solid #E5DDD5;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item-demo:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(232, 184, 109, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .cart-item-image-demo {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            border: 2px solid var(--primary-color);
+        }
+
+        .qty-btn-demo {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 700;
+        }
+
+        .qty-btn-demo:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Order Status Badges */
+        .order-status-demo {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+
+        .status-pending {
+            background: linear-gradient(135deg, #FFC107, #FFA000);
+            color: white;
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+        }
+
+        .status-confirmed {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3);
+        }
+
+        .status-shipping {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3);
+            color: white;
+            box-shadow: 0 2px 8px rgba(111, 66, 193, 0.3);
+        }
+
+        .status-completed {
+            background: linear-gradient(135deg, var(--accent-color), #1e4620);
+            color: white;
+            box-shadow: 0 2px 8px rgba(44, 95, 45, 0.3);
+        }
+
+        .status-cancelled {
+            background: linear-gradient(135deg, var(--danger-color), #b32d2d);
+            color: white;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+
+        .status-cancellation {
+            background: linear-gradient(135deg, #fd7e14, #e8590c);
+            color: white;
+            box-shadow: 0 2px 8px rgba(253, 126, 20, 0.3);
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-5" style="color: var(--secondary-color); font-weight: 700;">
+            <i class="bi bi-palette me-2"></i>Demo Animation - Phở Anh Ba
+        </h1>
+
+        <!-- Section 1: Basic Animations -->
+        <div class="demo-section">
+            <h2 class="mb-4"><i class="bi bi-stars me-2"></i>1. Animations cơ bản</h2>
+            <p class="text-muted">Click vào các nút để xem animation</p>
+            
+            <div class="row">
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="fadeInDemo">
+                        <i class="bi bi-arrow-down-circle me-2"></i>Fade In
+                    </div>
+                    <p class="small text-muted">Mờ dần xuất hiện từ trên xuống</p>
+                </div>
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="slideInDemo">
+                        <i class="bi bi-arrow-right-circle me-2"></i>Slide In Right
+                    </div>
+                    <p class="small text-muted">Trượt vào từ bên phải</p>
+                </div>
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="scaleInDemo">
+                        <i class="bi bi-zoom-in me-2"></i>Scale In
+                    </div>
+                    <p class="small text-muted">Phóng to từ nhỏ</p>
+                </div>
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="bounceDemo">
+                        <i class="bi bi-arrow-up-circle me-2"></i>Bounce
+                    </div>
+                    <p class="small text-muted">Nảy lên xuống</p>
+                </div>
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="shakeDemo">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Shake
+                    </div>
+                    <p class="small text-muted">Rung lắc (dùng cho lỗi)</p>
+                </div>
+                <div class="col-md-6 col-lg-4 text-center">
+                    <div class="animation-demo" id="pulseDemo">
+                        <i class="bi bi-heart-pulse me-2"></i>Pulse
+                    </div>
+                    <p class="small text-muted">Đập nhịp liên tục</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Order Status Badges -->
+        <div class="demo-section">
+            <h2 class="mb-4"><i class="bi bi-tag me-2"></i>2. Trạng thái đơn hàng</h2>
+            <div class="text-center">
+                <div class="order-status-demo status-cancellation">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Yêu cầu hủy
+                </div>
+                <div class="order-status-demo status-pending">
+                    <i class="bi bi-clock-history me-2"></i>Đang chờ
+                </div>
+                <div class="order-status-demo status-confirmed">
+                    <i class="bi bi-check-circle me-2"></i>Đã duyệt
+                </div>
+                <div class="order-status-demo status-shipping">
+                    <i class="bi bi-truck me-2"></i>Đang giao
+                </div>
+                <div class="order-status-demo status-completed">
+                    <i class="bi bi-star me-2"></i>Hoàn thành
+                </div>
+                <div class="order-status-demo status-cancelled">
+                    <i class="bi bi-x-circle me-2"></i>Đã hủy
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Timeline Demo -->
+        <div class="demo-section">
+            <h2 class="mb-4"><i class="bi bi-clock-history me-2"></i>3. Timeline trạng thái đơn hàng</h2>
+            <div class="timeline-demo">
+                <div class="timeline-item-demo completed">
+                    <div class="timeline-icon-demo">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div class="timeline-content-demo">
+                        <h6 class="mb-1">Đang chờ</h6>
+                        <small class="text-success"><i class="bi bi-check me-1"></i>Đã hoàn thành</small>
+                    </div>
+                </div>
+
+                <div class="timeline-item-demo completed">
+                    <div class="timeline-icon-demo">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="timeline-content-demo">
+                        <h6 class="mb-1">Đã duyệt</h6>
+                        <small class="text-success"><i class="bi bi-check me-1"></i>Đã hoàn thành</small>
+                    </div>
+                </div>
+
+                <div class="timeline-item-demo active">
+                    <div class="timeline-icon-demo">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <div class="timeline-content-demo">
+                        <h6 class="mb-1" style="color: var(--primary-color);">Đang giao</h6>
+                        <small class="text-muted"><i class="bi bi-arrow-right me-1"></i>Đang xử lý</small>
+                    </div>
+                </div>
+
+                <div class="timeline-item-demo">
+                    <div class="timeline-icon-demo">
+                        <i class="bi bi-star"></i>
+                    </div>
+                    <div class="timeline-content-demo">
+                        <h6 class="mb-1">Hoàn thành</h6>
+                        <small class="text-muted">Chưa đến</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Cart Item Demo -->
+        <div class="demo-section">
+            <h2 class="mb-4"><i class="bi bi-cart3 me-2"></i>4. Giỏ hàng với animation</h2>
+            <div id="cartDemo">
+                <div class="cart-item-demo">
+                    <div class="d-flex align-items-center">
+                        <img src="https://via.placeholder.com/80" alt="Phở Bò" class="cart-item-image-demo">
+                        <div class="ms-3 flex-grow-1">
+                            <h6 class="mb-1" style="color: var(--secondary-color); font-weight: 700;">Phở Bò Tái</h6>
+                            <small class="text-muted"><i class="bi bi-tag-fill me-1"></i>Bát lớn</small>
+                            <div style="color: var(--primary-color); font-weight: 600;">65.000 đ</div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="qty-btn-demo" onclick="decreaseQty()">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <span id="qtyDisplay" style="min-width: 30px; text-align: center; font-weight: 700;">1</span>
+                            <button class="qty-btn-demo" onclick="increaseQty()">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                        <div class="ms-3 text-end">
+                            <strong style="color: var(--primary-color);" id="itemTotal">65.000 đ</strong>
+                        </div>
+                        <button class="btn btn-sm btn-danger ms-3" onclick="removeItem()">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <p class="text-muted mt-3"><i class="bi bi-info-circle me-2"></i>Thử tăng/giảm số lượng hoặc xóa sản phẩm để xem animation</p>
+        </div>
+
+        <!-- Section 5: Notifications Demo -->
+        <div class="demo-section">
+            <h2 class="mb-4"><i class="bi bi-bell me-2"></i>5. Thông báo</h2>
+            <button class="btn btn-success me-2" onclick="showSuccessDemo()">
+                <i class="bi bi-check-circle me-1"></i>Thông báo thành công
+            </button>
+            <button class="btn btn-danger" onclick="showErrorDemo()">
+                <i class="bi bi-exclamation-circle me-1"></i>Thông báo lỗi
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animation demos
+        function playAnimation(elementId, animationName, duration = 500) {
+            const element = document.getElementById(elementId);
+            element.style.animation = `${animationName} ${duration}ms ease-out`;
+            setTimeout(() => {
+                element.style.animation = '';
+            }, duration);
+        }
+
+        document.getElementById('fadeInDemo').onclick = () => playAnimation('fadeInDemo', 'fadeIn');
+        document.getElementById('slideInDemo').onclick = () => playAnimation('slideInDemo', 'slideInRight', 400);
+        document.getElementById('scaleInDemo').onclick = () => playAnimation('scaleInDemo', 'scaleIn', 300);
+        document.getElementById('bounceDemo').onclick = () => playAnimation('bounceDemo', 'bounce', 600);
+        document.getElementById('shakeDemo').onclick = () => playAnimation('shakeDemo', 'shake', 500);
+        document.getElementById('pulseDemo').onclick = () => playAnimation('pulseDemo', 'pulse', 600);
+
+        // Cart quantity demo
+        let qty = 1;
+        const price = 65000;
+
+        function increaseQty() {
+            qty++;
+            updateCart();
+        }
+
+        function decreaseQty() {
+            if (qty > 1) {
+                qty--;
+                updateCart();
+            }
+        }
+
+        function updateCart() {
+            const qtyDisplay = document.getElementById('qtyDisplay');
+            const itemTotal = document.getElementById('itemTotal');
+            
+            qtyDisplay.style.animation = 'pulse 0.3s ease-out';
+            setTimeout(() => qtyDisplay.style.animation = '', 300);
+            
+            qtyDisplay.textContent = qty;
+            
+            itemTotal.style.opacity = '0';
+            setTimeout(() => {
+                itemTotal.textContent = (price * qty).toLocaleString('vi-VN') + ' đ';
+                itemTotal.style.opacity = '1';
+            }, 150);
+        }
+
+        function removeItem() {
+            const cartDemo = document.getElementById('cartDemo');
+            const cartItem = cartDemo.querySelector('.cart-item-demo');
+            
+            cartItem.style.animation = 'cartItemRemove 0.3s ease-out forwards';
+            setTimeout(() => {
+                cartDemo.innerHTML = '<div class="alert alert-info text-center"><i class="bi bi-info-circle me-2"></i>Giỏ hàng trống! Tải lại trang để thêm lại sản phẩm.</div>';
+            }, 300);
+        }
+
+        // Notification demos
+        function showSuccessDemo() {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success alert-dismissible position-fixed top-0 start-50 translate-middle-x mt-3';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.animation = 'scaleIn 0.3s ease-out';
+            alertDiv.innerHTML = `
+                <i class="bi bi-check-circle-fill me-2"></i>Cập nhật thành công!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+
+        function showErrorDemo() {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger alert-dismissible position-fixed top-0 start-50 translate-middle-x mt-3';
+            alertDiv.style.zIndex = '9999';
+            alertDiv.style.animation = 'shake 0.5s';
+            alertDiv.innerHTML = `
+                <i class="bi bi-exclamation-circle-fill me-2"></i>Có lỗi xảy ra!
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+            setTimeout(() => alertDiv.remove(), 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+@model DemoLab1.Models.ProductOption
+
+@{
+    ViewData["Title"] = "Thêm Tùy chọn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    var productId = ViewBag.ProductId;
+    var productName = ViewBag.ProductName;
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-plus-circle me-3"></i>Thêm Tùy chọn</h1>
+    <p class="lead mb-0">@productName</p>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body">
+        <form asp-action="Create" class="needs-validation">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <input type="hidden" name="productId" value="@productId" />
+
+            <div class="mb-3">
+                <label for="Name" class="form-label">
+                    <i class="bi bi-tag me-2"></i>Tên Tùy chọn <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control" id="Name" name="Name" placeholder="VD: Kích cỡ, Màu sắc, Hương vị" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2"></i>Thêm
+                </button>
+                <a asp-action="Index" asp-route-productId="@productId" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

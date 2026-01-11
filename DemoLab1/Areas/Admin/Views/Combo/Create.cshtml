@@ -1,0 +1,165 @@
+@model DemoLab1.Models.Combo
+
+@{
+    ViewData["Title"] = "Thêm Combo mới";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-plus-circle me-3"></i>Thêm Combo mới</h1>
+    <p class="lead mb-0">Tạo một gói combo đặc biệt mới</p>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body">
+        <form asp-action="Create" enctype="multipart/form-data" class="needs-validation">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label">
+                            <i class="bi bi-gift me-2"></i>Tên Combo <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name" class="form-control" placeholder="Nhập tên combo" required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label">
+                            <i class="bi bi-tag me-2"></i>Giá combo <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="0" required />
+                        <small class="text-muted">Để trống (0) để tính tự động từ tổng giá sản phẩm</small>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    <i class="bi bi-file-earmark-text me-2"></i>Mô tả
+                </label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập mô tả combo..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="ImageFile" class="form-label">
+                    <i class="bi bi-image me-2"></i>Hình ảnh
+                </label>
+                <input type="file" id="ImageFile" name="ImageFile" accept="image/*" class="form-control" />
+                <small class="text-muted">Chọn file hình ảnh cho combo</small>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    <i class="bi bi-list-ul me-2"></i>Sản phẩm trong Combo
+                </label>
+                <div id="comboItems" class="card bg-light">
+                    <div class="card-body">
+                        <div id="itemsContainer"></div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addItem()">
+                            <i class="bi bi-plus me-1"></i>Thêm sản phẩm
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2"></i>Lưu Combo
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let itemCount = 0;
+        const variantsJson = `@Html.Raw(ViewBag.Variants)`;
+        const variants = JSON.parse(variantsJson || '[]');
+        
+        // Map variant ID to price for quick lookup
+        const variantPrices = {};
+        variants.forEach(v => {
+            variantPrices[v.id] = v.price;
+        });
+
+        function addItem() {
+            const html = `
+                <div class="card mb-2 item-row" id="item-${itemCount}">
+                    <div class="card-body">
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Sản phẩm</label>
+                                <select name="ComboItems[${itemCount}].ProductVariantId" class="form-select variant-select" data-item-index="${itemCount}" onchange="calculateTotal()" required>
+                                    <option value="">-- Chọn sản phẩm --</option>
+                                    ${variants.map(v => `<option value="${v.id}" data-price="${v.price}">${v.productName} - ${v.name} (${v.sku})</option>`).join('')}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số lượng</label>
+                                <input type="number" name="ComboItems[${itemCount}].Quantity" class="form-control quantity-input" data-item-index="${itemCount}" value="1" min="1" onchange="calculateTotal()" required />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="button" class="btn btn-danger btn-sm w-100" onclick="removeItem(${itemCount})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('itemsContainer').insertAdjacentHTML('beforeend', html);
+            itemCount++;
+        }
+
+        function removeItem(id) {
+            const item = document.getElementById(`item-${id}`);
+            if (item) {
+                item.remove();
+                calculateTotal();
+            }
+        }
+
+        function calculateTotal() {
+            let totalPrice = 0;
+            const selectElements = document.querySelectorAll('.variant-select');
+            
+            selectElements.forEach(select => {
+                const itemIndex = select.getAttribute('data-item-index');
+                const variantId = parseInt(select.value);
+                const quantityInput = document.querySelector(`.quantity-input[data-item-index="${itemIndex}"]`);
+                
+                if (variantId && quantityInput) {
+                    const quantity = parseInt(quantityInput.value) || 1;
+                    const price = variantPrices[variantId] || 0;
+                    totalPrice += price * quantity;
+                }
+            });
+            
+            // Update the Price field
+            const priceInput = document.querySelector('input[name="Price"]');
+            if (priceInput) {
+                priceInput.value = totalPrice.toFixed(2);
+            }
+        }
+
+        // Add first item by default
+        document.addEventListener('DOMContentLoaded', function() {
+            if (document.getElementById('itemsContainer').children.length === 0) {
+                addItem();
+            }
+        });
+    </script>
+}

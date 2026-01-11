@@ -1,0 +1,85 @@
+@model DemoLab1.Models.ProductVariant
+
+@{
+    ViewData["Title"] = "Chỉnh sửa biến thể sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-pencil-square me-3"></i>Chỉnh sửa biến thể sản phẩm</h1>
+    <p class="lead mb-0">Cập nhật thông tin: <strong>@Model?.VariantName</strong></p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <input type="hidden" asp-for="ProductVariantId" />
+
+                    <div class="mb-3">
+                        <label for="ProductId" class="form-label">
+                            <i class="bi bi-box-seam me-2"></i>Sản phẩm <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="ProductId" asp-for="ProductId" asp-items="(IEnumerable<SelectListItem>)ViewBag.Products" required>
+                            <option value="">-- Chọn sản phẩm --</option>
+                        </select>
+                        <span asp-validation-for="ProductId" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="VariantName" class="form-label">
+                            <i class="bi bi-tag-fill me-2"></i>Tên biến thể <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="VariantName" asp-for="VariantName" placeholder="Ví dụ: Size M, Màu đỏ..." required>
+                        <span asp-validation-for="VariantName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="SKU" class="form-label">
+                            <i class="bi bi-barcode me-2"></i>SKU <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="SKU" asp-for="SKU" placeholder="Ví dụ: PROD-001-M..." required>
+                        <span asp-validation-for="SKU" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="Price" class="form-label">
+                                    <i class="bi bi-tag me-2"></i>Giá <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="Price" asp-for="Price" placeholder="0" step="0.01" required>
+                                    <span class="input-group-text">đ</span>
+                                </div>
+                                <span asp-validation-for="Price" class="invalid-feedback d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Cập nhật biến thể
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

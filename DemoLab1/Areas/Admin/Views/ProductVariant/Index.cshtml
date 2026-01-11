@@ -1,0 +1,94 @@
+﻿@model IEnumerable<DemoLab1.Models.ProductVariant>
+
+@{
+    ViewData["Title"] = "Quản lý biến thể sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-diagram-3 me-3"></i>Quản lý biến thể sản phẩm</h1>
+    <p class="lead mb-0">Quản lý các biến thể khác nhau của sản phẩm</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="mb-4 fade-in">
+    <a asp-action="Create" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>Thêm biến thể mới
+    </a>
+</div>
+
+<!-- Bảng biến thể sản phẩm -->
+@if (Model != null && Model.Any())
+{
+    <div class="card fade-in">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;"><i class="bi bi-box-seam me-2"></i>Sản phẩm</th>
+                            <th style="width: 25%;"><i class="bi bi-tag-fill me-2"></i>Tên biến thể</th>
+                            <th class="text-center" style="width: 15%;"><i class="bi bi-tag me-2"></i>Giá</th>
+
+                            <th class="text-center" style="width: 15%;"><i class="bi bi-gear-fill me-2"></i>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <i class="bi bi-box-seam me-2 text-primary"></i>
+                                    @(item.Product?.ProductName ?? "N/A")
+                                </td>
+                                <td>
+                                    @item.VariantName
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-success">@item.Price.ToString("N0") đ</span>
+                                </td>
+
+                                <td class="text-center action-links">
+                                    <a asp-action="Details" asp-route-id="@item.ProductVariantId" class="btn btn-info btn-sm" title="Xem chi tiết">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.ProductVariantId" class="btn btn-warning btn-sm" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.ProductVariantId" class="btn btn-danger btn-sm" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning mt-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Thông báo:</strong> Chưa có biến thể sản phẩm nào trong hệ thống.
+        <a asp-action="Create" class="alert-link">Thêm biến thể mới</a>
+    </div>
+}

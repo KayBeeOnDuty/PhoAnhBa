@@ -1,0 +1,73 @@
+@model DemoLab1.Models.Order
+
+@{
+    ViewData["Title"] = "Chỉnh sửa đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-pencil-square me-3"></i>Chỉnh sửa đơn hàng</h1>
+    <p class="lead mb-0">Cập nhật thông tin đơn hàng #@Model?.OrderId</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <input type="hidden" asp-for="OrderId" />
+
+                    <div class="mb-3">
+                        <label for="CustomerName" class="form-label">
+                            <i class="bi bi-person me-2"></i>Tên khách hàng <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="CustomerName" asp-for="CustomerName" placeholder="Nhập tên khách hàng..." required>
+                        <span asp-validation-for="CustomerName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="TotalPrice" class="form-label">
+                            <i class="bi bi-tag-fill me-2"></i>Tổng tiền <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="TotalPrice" asp-for="TotalPrice" placeholder="0" step="0.01" required>
+                            <span class="input-group-text">đ</span>
+                        </div>
+                        <span asp-validation-for="TotalPrice" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="Status" class="form-label">
+                            <i class="bi bi-info-circle me-2"></i>Trạng thái <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="Status" asp-for="Status" required>
+                            <option value="">-- Chọn trạng thái --</option>
+                            <option value="Pending">Chờ xử lý</option>
+                            <option value="Processing">Đang xử lý</option>
+                            <option value="Completed">Hoàn thành</option>
+                            <option value="Cancelled">Hủy bỏ</option>
+                        </select>
+                        <span asp-validation-for="Status" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Cập nhật đơn hàng
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

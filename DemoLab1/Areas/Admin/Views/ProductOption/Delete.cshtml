@@ -1,0 +1,41 @@
+@model DemoLab1.Models.ProductOption
+
+@{
+    ViewData["Title"] = "Xóa Tùy chọn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-trash me-3"></i>Xóa Tùy chọn</h1>
+</div>
+
+<div class="card fade-in border-danger">
+    <div class="card-body">
+        <div class="alert alert-danger mb-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Cảnh báo!</strong> Hành động này không thể hoàn tác.
+        </div>
+
+        <p class="mb-3">
+            Bạn có chắc chắn muốn xóa tùy chọn <strong>"@Model.Name"</strong>?
+        </p>
+
+        @if (Model.ProductOptionValues.Any())
+        {
+            <div class="alert alert-warning">
+                <i class="bi bi-info-circle me-2"></i>
+                Tùy chọn này có <strong>@Model.ProductOptionValues.Count</strong> giá trị sẽ bị xóa.
+            </div>
+        }
+
+        <form asp-action="Delete" method="post" class="d-inline">
+            <input type="hidden" asp-for="ProductOptionId" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-2"></i>Xóa
+            </button>
+            <a asp-action="Index" asp-route-productId="@Model.ProductId" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Hủy
+            </a>
+        </form>
+    </div>
+</div>

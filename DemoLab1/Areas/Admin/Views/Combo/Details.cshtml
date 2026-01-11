@@ -1,0 +1,116 @@
+@model DemoLab1.Models.Combo
+
+@{
+    ViewData["Title"] = "Chi tiết Combo";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-eye me-3"></i>Chi tiết Combo</h1>
+    <p class="lead mb-0">@Model.Name</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card fade-in">
+            <div class="card-body text-center">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" class="img-fluid rounded mb-3" alt="@Model.Name" style="max-height: 300px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="bg-light rounded p-5 mb-3">
+                        <i class="bi bi-image fs-1 text-muted"></i>
+                    </div>
+                }
+                <p class="text-muted mb-2">Giá:</p>
+                <h3 class="text-primary">@Model.Price.ToString("N0") đ</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin Combo</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên Combo</label>
+                    <p class="text-muted">@Model.Name</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mô tả</label>
+                    <p class="text-muted">@(string.IsNullOrEmpty(Model.Description) ? "Không có mô tả" : Model.Description)</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ngày tạo</label>
+                    <p class="text-muted">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+
+                @if (Model.ComboItems.Any())
+                {
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Sản phẩm trong Combo</label>
+                        <div class="card">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 50%;"><i class="bi bi-box-seam me-2"></i>Sản phẩm</th>
+                                                <th class="text-center" style="width: 25%;"><i class="bi bi-123 me-2"></i>Số lượng</th>
+                                                <th class="text-end" style="width: 25%;"><i class="bi bi-currency-dollar me-2"></i>Giá</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.ComboItems)
+                                            {
+                                                <tr>
+                                                    <td class="fw-semibold">
+                                                        <i class="bi bi-box-seam me-2 text-primary"></i>
+                                                        @if (item.ProductVariant?.Product != null)
+                                                        {
+                                                            @item.ProductVariant.Product.ProductName
+                                                            <br />
+                                                            <small class="text-muted">@item.ProductVariant.VariantName</small>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-danger">Sản phẩm không tồn tại</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="badge bg-info">@item.Quantity</span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <span class="badge bg-success">@item.Price.ToString("N0") đ</span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.ComboId" class="btn btn-warning">
+                        <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.ComboId" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Xóa
+                    </a>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

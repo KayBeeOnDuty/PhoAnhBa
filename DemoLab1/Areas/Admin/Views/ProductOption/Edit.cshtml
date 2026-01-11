@@ -1,0 +1,223 @@
+@model DemoLab1.Models.ProductOption
+
+@{
+    ViewData["Title"] = "Sửa Tùy chọn";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-pencil me-3"></i>Sửa Tùy chọn</h1>
+    <p class="lead mb-0">@Model.Product?.ProductName</p>
+</div>
+
+<div class="card fade-in">
+    <div class="card-body">
+        <form asp-action="Edit" class="needs-validation mb-4">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="ProductOptionId" />
+            <input type="hidden" asp-for="ProductId" />
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">
+                    <i class="bi bi-tag me-2"></i>Tên Tùy chọn <span class="text-danger">*</span>
+                </label>
+                <input asp-for="Name" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-2"></i>Cập nhật
+                </button>
+                <a asp-action="Index" asp-route-productId="@Model.ProductId" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Hủy
+                </a>
+            </div>
+        </form>
+
+        <hr />
+
+        <h3 class="mb-3"><i class="bi bi-list me-2"></i>Giá trị Tùy chọn</h3>
+
+        <div class="card bg-light mb-3">
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <input type="text" id="newValue" class="form-control" placeholder="Nhập giá trị (VD: Nhỏ, Đỏ...)" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" id="newPrice" class="form-control" placeholder="Giá (đ)" min="0" step="1000" value="0" />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-success w-100" type="button" onclick="addValue()">
+                            <i class="bi bi-plus-circle me-1"></i>Thêm
+                        </button>
+                    </div>
+                </div>
+
+                <div id="valuesList">
+                    @foreach (var val in Model.ProductOptionValues)
+                    {
+                        <div class="card mb-2 fade-in" id="value-@val.ProductOptionValueId">
+                            <div class="card-body p-2">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <strong>@val.Value</strong>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="number" class="form-control form-control-sm" 
+                                               value="@val.Price" 
+                                               onchange="updateValuePrice(@val.ProductOptionValueId, this.value)"
+                                               min="0" step="1000" />
+                                    </div>
+                                    <div class="col-md-3 text-end">
+                                        <span class="badge bg-success">@(val.Price.ToString("N0")) đ</span>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteValue(@val.ProductOptionValueId)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <p id="emptyMessage" class="text-muted mb-0 mt-2" style="@(Model.ProductOptionValues.Any() ? "display:none" : "")">
+                    Chưa có giá trị nào. Thêm giá trị trên.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const optionId = @Model.ProductOptionId;
+
+        async function addValue() {
+            const input = document.getElementById('newValue');
+            const priceInput = document.getElementById('newPrice');
+            const value = input.value.trim();
+            const price = parseFloat(priceInput.value) || 0;
+
+            if (!value) {
+                alert('Vui lòng nhập giá trị');
+                return;
+            }
+
+            try {
+                const response = await fetch('@Url.Action("AddValue", "ProductOption")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({
+                        productOptionId: optionId,
+                        value: value,
+                        price: price
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const card = document.createElement('div');
+                    card.className = 'card mb-2 fade-in';
+                    card.id = 'value-' + data.id;
+                    card.innerHTML = `
+                        <div class="card-body p-2">
+                            <div class="row align-items-center">
+                                <div class="col-md-5">
+                                    <strong>${data.value}</strong>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" class="form-control form-control-sm" 
+                                           value="${data.price}" 
+                                           onchange="updateValuePrice(${data.id}, this.value)"
+                                           min="0" step="1000" />
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <span class="badge bg-success">${data.price.toLocaleString('vi-VN')} đ</span>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="deleteValue(${data.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    const valuesList = document.getElementById('valuesList');
+                    const emptyMessage = document.getElementById('emptyMessage');
+                    
+                    valuesList.appendChild(card);
+                    
+                    if (emptyMessage) {
+                        emptyMessage.style.display = 'none';
+                    }
+                    
+                    input.value = '';
+                    priceInput.value = '0';
+                } else {
+                    alert('Lỗi: ' + await response.text());
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        async function updateValuePrice(valueId, price) {
+            try {
+                const response = await fetch('@Url.Action("UpdateValuePrice", "ProductOption")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({
+                        valueId: valueId,
+                        price: parseFloat(price) || 0
+                    })
+                });
+
+                if (response.ok) {
+                    const card = document.getElementById('value-' + valueId);
+                    const badge = card.querySelector('.badge');
+                    badge.textContent = parseFloat(price).toLocaleString('vi-VN') + ' đ';
+                } else {
+                    alert('Lỗi cập nhật giá: ' + await response.text());
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        async function deleteValue(valueId) {
+            if (!confirm('Bạn chắc chắn muốn xóa?')) return;
+
+            try {
+                const response = await fetch('@Url.Action("DeleteValue", "ProductOption")', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    },
+                    body: JSON.stringify({ valueId: valueId })
+                });
+
+                if (response.ok) {
+                    const element = document.getElementById('value-' + valueId);
+                    if (element) {
+                        element.remove();
+                    }
+                } else {
+                    alert('Lỗi xóa giá trị');
+                }
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+    </script>
+}

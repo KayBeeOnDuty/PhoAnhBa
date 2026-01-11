@@ -1,0 +1,123 @@
+@model DemoLab1.Models.Product
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-pencil-square me-3"></i>Chỉnh sửa sản phẩm</h1>
+    <p class="lead mb-0">Cập nhật thông tin sản phẩm: <strong>@Model?.ProductName</strong></p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-warning">
+                            <h6>Lỗi validation:</h6>
+                            <ul>
+                            @foreach (var modelState in ViewData.ModelState.Values)
+                            {
+                                foreach (var error in modelState.Errors)
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            }
+                            </ul>
+                        </div>
+                    }
+
+                    <input type="hidden" asp-for="ProductId" />
+
+                    <div class="mb-3">
+                        <label for="ProductName" class="form-label">
+                            <i class="bi bi-tag-fill me-2"></i>Tên sản phẩm <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control @(ViewData.ModelState["ProductName"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="ProductName" asp-for="ProductName" placeholder="Nhập tên sản phẩm..." required>
+                        <span asp-validation-for="ProductName" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Description" class="form-label">
+                            <i class="bi bi-file-earmark-text me-2"></i>Mô tả <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control @(ViewData.ModelState["Description"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="Description" asp-for="Description" placeholder="Nhập mô tả sản phẩm..." rows="4" required></textarea>
+                        <span asp-validation-for="Description" class="invalid-feedback d-block"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="CategoryId" class="form-label">
+                                    <i class="bi bi-collection me-2"></i>Danh mục
+                                </label>
+                                <select class="form-control" id="CategoryId" asp-for="CategoryId" asp-items="ViewBag.Categories">
+                                    <option value="">-- Chọn danh mục --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="Price" class="form-label">
+                                    <i class="bi bi-tag me-2"></i>Giá <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control @(ViewData.ModelState["Price"]?.ValidationState == Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid ? "is-invalid" : "")" id="Price" asp-for="Price" placeholder="0" step="0.01" required>
+                                    <span class="input-group-text">đ</span>
+                                </div>
+                                <span asp-validation-for="Price" class="invalid-feedback d-block"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model?.ImageUrl))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-image me-2"></i>Hình ảnh hiện tại
+                            </label>
+                            <div>
+                                <img src="@Model.ImageUrl" alt="@Model.ProductName" class="img-fluid rounded" style="max-height: 200px;">
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-4">
+                        <label for="imageUpload" class="form-label">
+                            <i class="bi bi-image me-2"></i>Cập nhật hình ảnh sản phẩm
+                        </label>
+                        <input type="file" class="form-control" id="imageUpload" name="imageFile" accept="image/*">
+                        <small class="text-muted d-block mt-2">Chỉ chấp nhận định dạng ảnh (JPG, PNG, GIF, v.v.). Để trống nếu không muốn thay đổi</small>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-between">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Cập nhật sản phẩm
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle me-2"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

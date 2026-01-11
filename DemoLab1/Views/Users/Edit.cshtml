@@ -1,0 +1,67 @@
+﻿@model DemoLab1.Models.User
+
+@{
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header text-center fade-in">
+    <h1><i class="bi bi-pencil-square me-3"></i>Chỉnh sửa người dùng</h1>
+    <p class="lead mb-0">Cập nhật thông tin người dùng</p>
+</div>
+
+<div class="row justify-content-center fade-in">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Thông tin người dùng</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <input type="hidden" asp-for="UserId" />
+                    
+                    <div class="mb-4">
+                        <label asp-for="Name" class="form-label">
+                            <i class="bi bi-person-fill me-1"></i>Họ và tên
+                        </label>
+                        <input asp-for="Name" class="form-control" placeholder="Nhập họ và tên..." />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Email" class="form-label">
+                            <i class="bi bi-envelope-fill me-1"></i>Email
+                        </label>
+                        <input asp-for="Email" class="form-control" placeholder="email@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    
+                    @* <div class="mb-4">
+                        <label asp-for="Password" class="form-label">
+                            <i class="bi bi-lock-fill me-1"></i>Mật khẩu
+                        </label>
+                        <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu mới (nếu muốn thay đổi)..." />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>Để trống nếu không muốn thay đổi mật khẩu
+                        </div>
+                    </div> *@
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Lưu thay đổi
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Quay lại danh sách
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

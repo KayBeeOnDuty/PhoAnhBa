@@ -1,0 +1,289 @@
+@model Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <h2 class="mb-4">
+                <i class="bi bi-bag-check me-2"></i>Chi tiết đơn hàng #@Model.OrderId
+            </h2>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Thông tin đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Khách hàng:</strong> @Model.CustomerName</p>
+                    <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p>
+                        <strong>Trạng thái:</strong>
+                        @{
+                            var statusBadge = Model.Status switch
+                            {
+                                "Pending" => "badge bg-warning",
+                                "Confirmed" => "badge bg-info",
+                                "Shipping" => "badge bg-purple",
+                                "Completed" => "badge bg-success",
+                                "Cancelled" => "badge bg-danger",
+                                _ => "badge bg-secondary"
+                            };
+
+                            var statusText = Model.Status switch
+                            {
+                                "Pending" => "Chờ duyệt",
+                                "Confirmed" => "Đã duyệt",
+                                "Shipping" => "Đang giao",
+                                "Completed" => "Hoàn thành",
+                                "Cancelled" => "Đã hủy",
+                                _ => Model.Status
+                            };
+                        }
+                        <span class="@statusBadge">@statusText</span>
+                    </p>
+                    @if (!string.IsNullOrEmpty(Model.CancelReason))
+                    {
+                        <p><strong>Lý do hủy:</strong> @Model.CancelReason</p>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.DeliveryAddress))
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="bi bi-geo-alt me-2"></i>Địa chỉ giao hàng</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">@Model.DeliveryAddress</p>
+                    </div>
+                </div>
+            }
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Sản phẩm trong đơn</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Giá</th>
+                                <th>Tổng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (item.ProductVariant?.Product != null)
+                                        {
+                                            <strong>@item.ProductVariant.Product.ProductName</strong><br>
+                                            <small class="text-muted">@item.ProductVariant.VariantName (@item.ProductVariant.SKU)</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Sản phẩm đã xóa</span>
+                                        }
+                                    </td>
+                                    <td>@item.Quantity</td>
+                                    <td>@item.Price.ToString("N0") ₫</td>
+                                    <td><strong>@((item.Price * item.Quantity).ToString("N0")) ₫</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header">
+                    <h5>Tóm tắt đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính:</span>
+                        <strong>@Model.TotalPrice.ToString("N0") ₫</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển:</span>
+                        <strong>0 ₫</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5>Tổng cộng:</h5>
+                        <h5 class="text-primary">@Model.TotalPrice.ToString("N0") ₫</h5>
+                    </div>
+
+                    @if (Model.Status == "Pending" || Model.Status == "Confirmed")
+                    {
+                        <button class="btn btn-danger fw-bold w-100" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                            <i class="bi bi-x-circle me-1"></i>Yêu cầu hủy đơn
+                        </button>
+                    }
+
+                    @if (Model.Status == "Shipping")
+                    {
+                        <button class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#receiveModal">
+                            <i class="bi bi-box me-1"></i>Tôi đã nhận hàng
+                        </button>
+                    }
+
+                    <a href="/my-orders" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hủy đơn -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Yêu cầu hủy đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Lý do hủy <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="cancelReason" rows="4" placeholder="Vui lòng nhập lý do hủy đơn hàng..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-danger fw-bold" onclick="submitCancel(@Model.OrderId)">Yêu cầu hủy</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xác nhận nhận hàng -->
+<div class="modal fade" id="receiveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-box-seam me-2"></i>Xác nhận nhận hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Bạn có chắc chắn đã nhận được hàng chưa?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success fw-bold" onclick="submitReceive(@Model.OrderId)">Đã nhận hàng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Helper function để hiển thị Bootstrap toast
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                const container = document.createElement('div');
+                container.id = 'toastContainer';
+                container.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999;';
+                document.body.appendChild(container);
+            }
+
+            const toastId = 'toast_' + Date.now();
+            const bgClass = {
+                'success': 'bg-success',
+                'danger': 'bg-danger',
+                'info': 'bg-info',
+                'warning': 'bg-warning'
+            }[type] || 'bg-info';
+
+            const toastHtml = `
+                <div id="${toastId}" class="toast show mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header ${bgClass} text-white">
+                        <strong class="me-auto">
+                            ${type === 'success' ? '<i class="bi bi-check-circle me-2"></i>' : ''}
+                            ${type === 'danger' ? '<i class="bi bi-exclamation-circle me-2"></i>' : ''}
+                            ${type === 'info' ? '<i class="bi bi-info-circle me-2"></i>' : ''}
+                            ${type === 'warning' ? '<i class="bi bi-exclamation-triangle me-2"></i>' : ''}
+                            Thông báo
+                        </strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('toastContainer').insertAdjacentHTML('beforeend', toastHtml);
+
+            // Tự động ẩn sau 4 giây
+            setTimeout(() => {
+                const toastEl = document.getElementById(toastId);
+                if (toastEl) toastEl.remove();
+            }, 4000);
+        }
+
+        function submitCancel(orderId) {
+            const reason = document.getElementById('cancelReason').value;
+            if (!reason.trim()) {
+                showToast('Vui lòng nhập lý do hủy', 'warning');
+                return;
+            }
+
+            fetch(`/request-cancel/${orderId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ reason: reason })
+            })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'danger');
+                if (data.success) {
+                    setTimeout(() => location.reload(), 2000);
+                }
+            })
+            .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+        }
+
+        function markReceived(orderId) {
+            if (!confirm('Xác nhận bạn đã nhận hàng?')) return;
+
+            fetch(`/mark-received/${orderId}`, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'danger');
+                if (data.success) {
+                    setTimeout(() => location.reload(), 2000);
+                }
+            })
+            .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+        }
+
+        function submitReceive(orderId) {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('receiveModal'));
+            modal.hide();
+
+            fetch(`/mark-received/${orderId}`, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'danger');
+                if (data.success) {
+                    setTimeout(() => location.reload(), 2000);
+                }
+            })
+            .catch(err => showToast('Có lỗi: ' + err.message, 'danger'));
+        }
+    </script>
+}

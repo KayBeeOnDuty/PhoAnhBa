@@ -1,0 +1,56 @@
+@model DemoLab1.Models.Category
+
+@{
+    ViewData["Title"] = "Xóa danh mục";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>@ViewData["Title"]</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle me-2"></i>Bạn có chắc chắn muốn xóa danh mục này không?
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted">Mã danh mục</label>
+                    <p class="form-control-plaintext">@Model.Id</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted">Tên danh mục</label>
+                    <p class="form-control-plaintext">@Model.CategoryName</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted">Trạng thái</label>
+                    <p class="form-control-plaintext">
+                        @if (Model.Status)
+                        {
+                            <span class="badge bg-success">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Vô hiệu</span>
+                        }
+                    </p>
+                </div>
+
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i>Xóa
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

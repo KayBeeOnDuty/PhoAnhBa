@@ -1,0 +1,65 @@
+@model DemoLab1.Models.ProductVariant
+
+@{
+    ViewData["Title"] = "Chi tiết biến thể sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header fade-in">
+    <h1><i class="bi bi-eye me-3"></i>Chi tiết biến thể sản phẩm</h1>
+    <p class="lead mb-0">@Model?.VariantName</p>
+</div>
+
+<div class="row fade-in">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Thông tin biến thể</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-box-seam me-2"></i>Sản phẩm
+                        </label>
+                        <p class="text-muted">@Model?.Product?.ProductName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag-fill me-2"></i>Tên biến thể
+                        </label>
+                        <p class="text-muted">@Model?.VariantName</p>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag me-2"></i>Giá
+                        </label>
+                        <p class="text-success fw-bold">@Model?.Price.ToString("N0") đ</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card fade-in">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear-fill me-2"></i>Thao tác</h5>
+            </div>
+            <div class="card-body d-grid gap-2">
+                <a asp-action="Edit" asp-route-id="@Model?.ProductVariantId" class="btn btn-warning">
+                    <i class="bi bi-pencil me-2"></i>Chỉnh sửa
+                </a>
+                <a asp-action="Delete" asp-route-id="@Model?.ProductVariantId" class="btn btn-danger">
+                    <i class="bi bi-trash me-2"></i>Xóa
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
